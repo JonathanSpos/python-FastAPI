@@ -2,8 +2,8 @@ from infra.db.settings.connection import DBConnectionHandler
 from infra.db.settings.base import Base
 
 # importa os models para registrar no metadata
-from infra.db.entities.client import Clients
-from infra.db.entities.order import Orders  
+from infra.db.entities.clients import Clients
+from infra.db.entities.orders import Orders  
 
 def create_tables():
     with DBConnectionHandler() as db:

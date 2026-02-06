@@ -1,10 +1,13 @@
 from infra.db.settings.connection import DBConnectionHandler
-from infra.db.entities.client import Clients as ClientsEntity
+from infra.db.entities.clients import Clients as ClientsEntity
+from domain.models.client import Clients
+from typing import List
+
 
 class ClientsRepository:
 
     @classmethod
-    def insert_client(cls, name: str, last_name: str, phone: str):
+    def insert_client(cls, name: str, last_name: str, phone: str): # CREATE
         with DBConnectionHandler() as database:
             try:
                 new_registry = ClientsEntity(
@@ -18,4 +21,39 @@ class ClientsRepository:
             except Exception as exception:
                 database.session.rollback()
                 raise exception    
-            
+
+    @classmethod
+    def select_client(cls, name: str) -> List[Clients]: # READ
+        with DBConnectionHandler() as database:
+            try:
+                clients = (database.session
+                .query(ClientsEntity)
+                .filter(ClientsEntity.name == name)
+                .order_by(ClientsEntity.id.desc())
+                .all())
+                return clients
+            except Exception as exception:
+                database.session.rollback()
+                raise exception
+    
+    @classmethod
+    def delete_client(cls, id: int): # DELETE
+        with DBConnectionHandler() as database:
+            try:
+                delete_client = database.session.get(ClientsEntity, id)
+                database.session.delete(delete_client)
+                database.session.commit()
+            except Exception as exception:
+                database.session.rollback()
+                raise exception
+    
+    @classmethod
+    def update_client(cls, id: int, new_phone: str) -> None: # UPDATE
+        with DBConnectionHandler() as database:
+            try:
+                client = database.session.get(ClientsEntity, id)
+                client.phone = new_phone
+                database.session.commit()
+            except Exception as exception:
+                database.session.rollback()
+                raise exception

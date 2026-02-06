@@ -1,5 +1,5 @@
 from __future__ import annotations
-from infra.db.entities.order import Orders
+from infra.db.entities.orders import Orders
 
 from typing import List
 from sqlalchemy import Integer, String
