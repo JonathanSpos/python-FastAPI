@@ -131,7 +131,7 @@ def test_update_order_details():
         db.session.execute(text("DELETE FROM clients WHERE id = :id"), {"id": client_id})
         db.session.commit()   
 
-@pytest.mark.skip(reason="Sensive Test")
+#@pytest.mark.skip(reason="Sensive Test")
 def test_update_order_empty_deadline():
     old_deadline = date.today() + timedelta(days=5)
 

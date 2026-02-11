@@ -1,10 +1,11 @@
 from infra.db.settings.connection import DBConnectionHandler
 from infra.db.entities.clients import Clients as ClientsEntity
 from domain.models.client import Clients
+from domain.ports.clients_repository import ClientsRepositoryInterface
 from typing import List
 
 
-class ClientsRepository:
+class ClientsRepository(ClientsRepositoryInterface):
 
     @classmethod
     def insert_client(cls, name: str, last_name: str, phone: str): # CREATE

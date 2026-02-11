@@ -2,10 +2,11 @@ from infra.db.settings.connection import DBConnectionHandler
 from infra.db.entities.orders import Orders as OrdersEntity
 from domain.enums.payment_type_enum import PaymentType
 from domain.models.orders import Orders
+from domain.ports.orders_repository import OrdersRepositoryInterface
 from typing import List
 from datetime import date
 
-class OrdersRepository:
+class OrdersRepository(OrdersRepositoryInterface):
 
     @classmethod
     def insert_order(cls, client_id: int, description: str | None, payment_type: PaymentType, order_deadline: date, paid=False):
@@ -52,7 +53,7 @@ class OrdersRepository:
                 raise exception
     
     @classmethod
-    def update_order(cls, order_id: int, new_description: str, order_deadline=None):
+    def update_order(cls, order_id: int, new_description: str, order_deadline: date = None):
         with DBConnectionHandler() as database:
             try:
                 order = database.session.get(OrdersEntity, order_id)
