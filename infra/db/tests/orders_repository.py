@@ -11,9 +11,10 @@ class OrdersRepositorySpy():
         self.delete_order_attributes = {}
         self.update_order_attributes = {}
 
-    def insert_order(self, client_id: int, description: str | None, payment_type: PaymentType, order_deadline: date, paid: bool = False):
+    def insert_order(self, client_id: int, description: str | None, value: float, payment_type: PaymentType, order_deadline: date, paid: bool = False):
         self.insert_order_attributes["client_id"] = client_id
         self.insert_order_attributes["description"] = description
+        self.insert_order_attributes["value"] = value
         self.insert_order_attributes["payment_type"] = payment_type
         self.insert_order_attributes["order_deadline"] = order_deadline
         self.insert_order_attributes["paid"] = paid
@@ -22,15 +23,14 @@ class OrdersRepositorySpy():
         self.select_order_attributes["client_id"] = client_id
         deadline = date.today() + timedelta(days=5)
         return [
-            Orders(23, 22, 'test', 'boleto', deadline, True),
-            Orders(25, 21, 'ola', 'CARTÃO', deadline, False)
+            Orders(23, 22, 'test', 40.50, 'boleto', deadline, True),
+            Orders(25, 21, 'ola', 35.10, 'CARTAO', deadline, False)
         ]
     
-    def update_order(self, order_id: int, new_description: str, order_deadline: date = None):
+    def update_order(self, order_id: int, new_description: str):
         self.update_order_attributes = {
             "order_id": order_id,
             "new_description": new_description,
-            "order_deadline": order_deadline,
         }
 
     def delete_order(self, id: int):

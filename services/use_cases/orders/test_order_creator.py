@@ -11,14 +11,16 @@ def test_order_creator_success_calls_insert_order():
 
     client_id = 1
     description = "Cores: rosa"
+    value = 35.20
     payment_type = "PIX"
     deadline = date.today() + timedelta(days=3)
     paid = True
 
-    use_case.create(client_id, description, payment_type, deadline, paid)
+    use_case.create(client_id, description, value, payment_type, deadline, paid)
 
     assert repo.insert_order_attributes["client_id"] == client_id
     assert repo.insert_order_attributes["description"] == description
+    assert repo.insert_order_attributes["value"] == value
     assert repo.insert_order_attributes["payment_type"] == payment_type
     assert repo.insert_order_attributes["order_deadline"] == deadline
     assert repo.insert_order_attributes["paid"] == paid
@@ -29,7 +31,7 @@ def test_order_creator_invalid_client_id_raises():
     use_case = OrderCreator(repo)
 
     try:
-        use_case.create(0, "Cores: rosa", "PIX", date.today() + timedelta(days=3), False)
+        use_case.create(0, "Cores: rosa", 5.90, "PIX", date.today() + timedelta(days=3), False)
         assert False
     except Exception as exception:
         assert str(exception) == 'Erro, valor abaixo ou igual a zero não são permitidos'
@@ -40,7 +42,7 @@ def test_order_creator_invalid_description_raises():
     use_case = OrderCreator(repo)
 
     with pytest.raises(Exception):
-        use_case.create(1, "  a ", "PIX", date.today() + timedelta(days=3), False)
+        use_case.create(1, "  a ", 14.70, "PIX", date.today() + timedelta(days=3), False)
 
     assert repo.insert_order_attributes == {}
 
@@ -50,7 +52,7 @@ def test_order_creator_invalid_payment_type_value_raises():
     use_case = OrderCreator(repo)
 
     with pytest.raises(ValueError):
-        use_case.create(1, "Cores: rosa", "BOLETO", date.today() + timedelta(days=3), False)
+        use_case.create(1, "Cores: rosa", 29.70, "BOLETO", date.today() + timedelta(days=3), False)
 
     assert repo.insert_order_attributes == {}
 

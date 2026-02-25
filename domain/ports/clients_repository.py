@@ -15,3 +15,6 @@ class ClientsRepositoryInterface(ABC):
     
     @abstractmethod
     def update_client(self, id: int, new_phone: str) -> None: pass # UPDATE
+
+    @abstractmethod
+    def find_by_id(self, id: int) -> bool: pass

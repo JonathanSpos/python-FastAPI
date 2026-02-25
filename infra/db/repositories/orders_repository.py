@@ -9,18 +9,23 @@ from datetime import date
 class OrdersRepository(OrdersRepositoryInterface):
 
     @classmethod
-    def insert_order(cls, client_id: int, description: str | None, payment_type: PaymentType, order_deadline: date, paid=False):
+    def insert_order(cls, client_id: int, description: str | None, value: float, payment_type: PaymentType, order_deadline: date, paid=False):
         with DBConnectionHandler() as database:
             try:
                 new_registry = OrdersEntity(
                     client_id=client_id,
                     description=description,
-                    payment_type=payment_type.value,
+                    value=value,
+                    payment_type=payment_type,
                     paid=paid,
                     order_deadline=order_deadline
                 )
                 database.session.add(new_registry)
                 database.session.commit()
+                database.session.refresh(new_registry)
+
+                return new_registry
+            
             except Exception as exception:
                 database.session.rollback()
                 raise exception 
@@ -46,21 +51,39 @@ class OrdersRepository(OrdersRepositoryInterface):
         with DBConnectionHandler() as database:
             try:
                 order = database.session.get(OrdersEntity, id)
+                if order is None:
+                    return None
+                
                 database.session.delete(order)
-                database.session.commit()
+                database.session.commit()  
             except Exception as exception:
                 database.session.rollback()
                 raise exception
     
     @classmethod
-    def update_order(cls, order_id: int, new_description: str, order_deadline: date = None):
+    def update_order(cls, order_id: int, new_description: str):
         with DBConnectionHandler() as database:
             try:
                 order = database.session.get(OrdersEntity, order_id)
+                if order is None:
+                    return None
+                
                 order.description = new_description
-                if order_deadline is not None:
-                    order.order_deadline = order_deadline
                 database.session.commit()
+                database.session.refresh(order)
+
+                return order
             except Exception as exception:
                 database.session.rollback()
+                raise exception
+    
+    @classmethod
+    def find_by_order_id(cls, order_id: int) -> bool:
+        with DBConnectionHandler() as database:
+            try:
+                order = database.session.get(OrdersEntity, order_id)
+                if order is None:
+                    return None
+                return order
+            except Exception as exception:
                 raise exception
